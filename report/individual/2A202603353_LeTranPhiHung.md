@@ -14,30 +14,31 @@ Ghi **trước** khi chạy `scripts/pp_sweep.py`, rồi commit và push ngay (l
 
 | Cấu hình | Xóa | Thêm | Sửa | Chi phí |
 |---|---:|---:|---:|---:|
-| Gốc | | | | |
-| `best_config.json` | | | | |
+| Gốc | 39 | 5 | 0 | 16,7 |
+| `best_config.json` | 6 | 6 | 0 | 7,8 |
 
-- Tham số đã đổi trong `best_config.json`: ...
-- Kết quả leave-one-out (dán các dòng `scripts/pp_sweep.py` in ra): ...
-- Cấu hình có ổn định trên từng frame không? Vì sao tôi vẫn chọn (hoặc không chọn) nó: ...
+- `score_thr` tăng từ 0.1 lên 0.5, với `min_points=0`.
+- Tính lại leave-one-out từ `sweep.csv`. Cả ba lượt đều chọn `score_thr=0.5`, `min_points=0`. Chi phí trên frame giữ lại lần lượt là 2,3 điểm cho `s01f19`, 4,3 điểm cho `s04f36` và 1,2 điểm cho `s05f31`. Mỗi mức đều bằng chi phí thấp nhất trong lưới trên frame đó.
+- Tôi chọn cấu hình này vì cả ba lượt đều cho cùng cấu hình và giảm chi phí so với cấu hình gốc trên từng frame.
 
 ## 3. Trước/sau (bước 8)
 
-![so sánh](../../d14_2A202603353/compare/<frame>.jpg)
+![So sánh trước và sau trên frame s01f19](../../d14_2A202603353/compare/s01f19.jpg)
 
-- `scripts/pp_compare.py` báo giảm (hoặc tăng) ...% công sửa trên tập A.
-- Dự đoán ở mục 1 đúng hay sai? Giải thích bằng số box xóa/thêm/sửa: ...
+- Chi phí sửa trên tập A giảm 8,9 điểm, từ 16,7 xuống 7,8 điểm (53,3%).
+- Dự đoán đúng về hướng tăng ngưỡng. Mức 0.4 với `min_points=0` giảm chi phí còn 11,1 điểm, còn mức tốt nhất trong sweep là 0.5. So với cấu hình gốc, cấu hình được chọn giúp bớt 33 hộp cần xóa, thêm 1 hộp cần bổ sung và có 0 hộp cần sửa ở cả hai cấu hình.
 
 ## 4. Tập B
 
-Số đo từ `scripts/pp_prelabel.py --frames d14_2A202603353/frames_B.txt --config d14_2A202603353/best_config.json --gt d14_2A202603353/ref_B.json`:
+Đối chiếu `pred_B.json` với `ref_B.json` trên đủ 12 frame trong phạm vi 50 m, dùng cùng công thức với `scripts/pp_prelabel.py --gt`.
 
 | Xóa | Thêm | Sửa | Chi phí |
 |---:|---:|---:|---:|
-| | | | |
+| 29 | 42 | 4 | 52,7 |
 
-- Loại box tốn công sửa nhất ở tập B: ...
+- Thêm hộp bị sót tốn nhiều công nhất, chiếm 42 trên 52,7 điểm. Trong các lớp, `Car` tốn nhiều công nhất với 17 hộp cần thêm, 14 hộp cần xóa và 2 hộp cần sửa, tương đương 22,2 điểm.
 
 ## 5. Giới hạn
 
-- Nêu ít nhất 2 giới hạn (ví dụ: chỉ 3 frame tune; model KITTI không có Truck/Bus; chi phí là công thức, chưa phải thời gian sửa thật): ...
+- Chỉ dùng ba frame tập A để chọn cấu hình, nên leave-one-out chưa đủ để kết luận ngưỡng 0.5 sẽ hiệu quả trên dữ liệu khác.
+- Chi phí dùng trọng số cố định cho xóa, thêm và sửa. Các điểm này không đo thời gian thao tác thực tế trên CVAT.
